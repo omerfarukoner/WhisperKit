@@ -250,7 +250,8 @@ public extension TextDecoding {
                         nonisolated(unsafe) let valDestBase = valDestBaseAddress
                         nonisolated(unsafe) let valSrcBase = valSrcBaseAddress
                         // Assuming batch size is always 1
-                        DispatchQueue.concurrentPerform(iterations: tensorShape[1]) { j in
+                        // A plain loop: a task per channel for every token cost far more than the copy itself.
+                        for j in 0..<tensorShape[1] {
                             // Slice size is 3 for prefill and 1 for decode loops
                             for k in 0..<sliceShape[3] {
                                 // Equivalent to:
